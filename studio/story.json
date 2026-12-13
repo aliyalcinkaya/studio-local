@@ -1,0 +1,15 @@
+{
+  "styles": {
+    "natural": ["Natural", "Soft daylight, lifelike colors and subtle texture."],
+    "ink": ["Ink", "Expressive ink lines, clean silhouettes and bold shadows."],
+    "film": ["Cinema", "Directional lighting, gentle film grain and deep contrast."],
+    "paint": ["Watercolor", "Translucent washes, soft edges and paper texture."],
+    "mono": ["Monochrome", "Black and white photography with rich tonal detail."],
+    "graphic": ["Graphic", "Geometric shapes, flat color and crisp lines."]
+  },
+  "shots": [[0, "Opening shot", ""]],
+  "prompts": {
+    "sheetFormat": "Whole canvas 4:3 landscape. Each tile is 16:9 widescreen. A continuous grid of three columns and four rows, without margins, labels or captions.",
+    "text": {}, "takes": {}, "art": {}
+  }
+}

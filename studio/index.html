@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en" spellcheck="false">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+<script defer src="app.js"></script>
+<script defer src="editor.js"></script>
+<script defer src="video-audio.js"></script>
+<script defer src="song.js"></script>
+<script defer src="timeline.js"></script>
+<script defer src="board.js"></script>
+</head>
+<body>
+<header>
+  <a id="homeLink" href="/" aria-label="Home" title="Projects"><svg viewBox="0 0 36 32" class="mark" aria-hidden="true"><path d="M2 29 12 3h9L11 29zm13 0L25 3h9L24 29Z"/></svg></a>
+  <h1><input id="projectName" aria-label="Project name" title="Edit project name" maxlength="80" autocomplete="off" disabled></h1>
+  <button id="switchProject" class="icon" aria-label="Switch project or cut" aria-haspopup="menu" popovertarget="projectPicker" disabled><i data-icon="folder"></i></button>
+  <div id="projectPicker" class="menu" role="menu" aria-label="Projects and cuts" popover>
+    <button role="menuitem" id="allProjects">All projects<i data-icon="arrow"></i></button>
+    <div id="projectChoices"></div>
+  </div>
+  <span id="status" role="status"></span>
+  <div class="studioActions">
+    <nav class="views" aria-label="Studio view">
+      <button id="editView" aria-pressed="true">Editor</button>
+      <button id="boardView" aria-pressed="false">Storyboard</button>
+    </nav>
+    <button class="icon" id="moreActions" aria-label="Project menu" title="Project menu" aria-haspopup="menu" popovertarget="projectMenu" disabled>•••</button>
+  </div>
+  <div id="projectMenu" class="menu" role="menu" aria-label="Project actions" popover>
+    <button id="saveAs" role="menuitem"><i data-icon="copy"></i>Save as new cut</button>
+    <button data-folder="Songs" role="menuitem"><i data-icon="folder"></i>Songs folder</button>
+    <hr>
+    <button id="aspect" role="menuitem" aria-haspopup="dialog"><i data-icon="frame"></i>Aspect ratio <span id="aspectValue"></span></button>
+    <button id="export" role="menuitem"><i data-icon="export"></i>Export</button>
+    <hr>
+    <button id="help" role="menuitem"><i data-icon="help"></i>Help</button>
+  </div>
+</header>
+<section id="home" aria-label="Projects" hidden>
+  <div class="row"><svg viewBox="0 0 36 32" class="mark" aria-hidden="true"><path d="M2 29 12 3h9L11 29zm13 0L25 3h9L24 29Z"/></svg><h1>Projects</h1><button class="primary" id="newProject">+ New project</button></div>
+  <section id="welcome" hidden>
+    <div class="reel" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <h2>Start your first project</h2>
+    <p>Add a song, arrange your shots and export a film.<br>Studio saves your work on this computer.</p>
+    <button id="firstProject" class="primary">+ New project</button>
+  </section>
+  <dialog id="projectDialog" aria-labelledby="projectHeading">
+    <h3 id="projectHeading">New project</h3>
+    <form id="createProject" autocomplete="off">
+      <label>Project name<input id="newName" placeholder="Untitled" maxlength="80" required autofocus></label>
+      <p>Start with an empty timeline. Your first song sets its length.</p>
+      <div class="row"><button type="button" id="cancelProject">Cancel</button><button class="primary" id="createButton">Create project</button></div>
+    </form>
+  </dialog>
+  <div id="projects"></div>
+</section>
+<main>
+  <section class="work">
+    <div class="monitor">
+      <div id="screen" class="stage">
+        <div class="pictureFrame">
+          <img id="still" alt="Current shot"><video id="movie" muted playsinline hidden></video>
+          <div id="startShot" hidden><button id="startMusic" class="primary">Add a song</button><button id="startPicture">Add a still or clip</button></div>
+          <div id="subtitleFrame"><span id="subtitleText" hidden></span></div>
+        </div>
+      </div>
+      <div class="controls">
+        <span class="mono"><strong id="time">00:00.00</strong><span class="slash">/</span><span id="total">02:00</span></span>
+        <div class="buttons">
+          <button class="icon" id="first" aria-label="Back to start" title="Back to start"><i data-icon="start"></i></button>
+          <button class="icon" id="prev" aria-label="Previous shot" title="Previous shot (←)"><i data-icon="prev"></i></button>
+          <button class="icon" id="play" aria-label="Play" title="Play or pause (Space)"><i data-icon="play"></i></button>
+          <button class="icon" id="next" aria-label="Next shot" title="Next shot (→)"><i data-icon="next"></i></button>
+          <button class="icon" id="loop" aria-label="Loop shot" aria-pressed="false" title="Loop current shot"><i data-icon="loop"></i></button>
+        </div>
+        <div class="right"><span class="mono">24 FPS</span><button class="icon" id="full" title="Full screen" aria-label="Full screen"><i data-icon="full"></i></button></div>
+      </div>
+    </div>
+    <aside>
+      <div class="details">
+        <div class="row"><span id="counter" class="label"></span><span id="badge"></span></div>
+        <h3><input id="title" aria-label="Shot title" maxlength="100"></h3>
+        <div class="row">
+          <span class="promptLabel" id="promptLabel">Storyboard prompt</span>
+          <button class="icon copyPrompt" id="copyPrompt" aria-label="Copy prompt" title="Copy prompt with art direction"><i data-icon="copy"></i></button>
+        </div>
+        <textarea id="notes" aria-labelledby="promptLabel" maxlength="2000" spellcheck="false" placeholder="Describe this shot…"></textarea>
+        <div class="row takeTools">
+          <button id="takes" class="link" title="Compare takes, add media or adjust trim and speed">Takes</button>
+          <div class="buttons" id="takeArrows" hidden>
+            <button class="icon" id="takeLeft" aria-label="Scroll takes left"><i data-icon="prev"></i></button>
+            <button class="icon" id="takeRight" aria-label="Scroll takes right"><i data-icon="next"></i></button>
+          </div>
+        </div>
+        <div id="takeStrip" role="group" aria-label="Shot takes"></div>
+        <input id="upload" type="file" hidden multiple accept=".jpg,.jpeg,.png,.webp,.heic,.avif,.bmp,.tif,.tiff,.mp4,.mov,.m4v,.webm,.mkv">
+        <div class="row timing">
+          <label>In <input id="start" aria-label="Shot start"></label>
+          <label>Out <input id="end" aria-label="Shot end"></label>
+        </div>
+      </div>
+    </aside>
+  </section>
+  <section id="board" aria-label="Storyboard" hidden>
+    <div class="row boardHead">
+      <div><span class="label" id="boardCount"></span><h3 id="boardTitle"></h3></div>
+      <div class="buttons">
+        <button data-folder="Art"><i data-icon="folder"></i>Open artwork</button>
+        <button id="sliceOpen"><i data-icon="layers"></i>Slice sheet</button>
+      </div>
+    </div>
+    <div id="styles" role="group" aria-label="Art direction"></div>
+    <div class="artLayout">
+      <section id="artDirection" aria-label="Art direction">
+        <div class="directionText">
+          <h2>Art direction</h2>
+          <p id="styleDirection"></p>
+          <p id="sheetFormat"></p>
+        </div>
+        <h2>Character references</h2>
+        <button id="refs" title="Compare character references">
+          <span><img id="characterA" alt="">Reference A</span>
+          <span><img id="characterB" alt="">Reference B</span>
+        </button>
+        <h2>Scene guides</h2>
+        <div id="sheets"></div>
+      </section>
+      <div id="panels"></div>
+    </div>
+  </section>
+  <section class="timeline">
+    <div class="lanes">
+      <div class="labels">
+        <button class="icon" id="subtitleTool" aria-label="Add subtitle" title="Add subtitle at playhead"><i data-icon="cc"></i></button>
+        <span role="img" aria-label="Images" title="Images"><i data-icon="layers"></i></span>
+        <button id="muteVideo" class="icon" aria-label="Mute video audio" aria-pressed="true" hidden></button>
+        <button class="icon" id="songTool" aria-label="Song tools" aria-haspopup="menu" title="Song tools"><i data-icon="music"></i></button>
+        <span role="img" id="beatIcon" aria-label="Beats" title="Estimated beats" hidden><i data-icon="beat"></i></span>
+        <span role="img" id="subtitleIcon" aria-label="Subtitles" title="Subtitles" hidden><i data-icon="text"></i></span>
+      </div>
+      <div id="viewport">
+        <div class="track">
+          <div id="ruler"></div>
+          <div id="strip" role="group" aria-label="Images"></div>
+          <div id="videoAudio" role="group" aria-label="Video audio" hidden></div>
+          <div id="audio" role="group" aria-label="Song" tabindex="0">
+            <canvas></canvas>
+            <button id="songName" aria-haspopup="menu"></button>
+          </div>
+          <div id="beats" role="img" aria-label="Estimated beats" title="Estimated beats" hidden><canvas></canvas></div>
+          <div id="subtitles" role="group" aria-label="Subtitles" hidden></div>
+          <div id="head"></div>
+        </div>
+      </div>
+    </div>
+    <div class="row tools">
+      <span id="count" class="count"></span>
+      <button id="tempo" aria-haspopup="dialog" title="Edit tempo at the playhead" hidden></button>
+      <div class="buttons">
+        <button id="undo" class="icon" title="Undo (⌘Z)" aria-label="Undo" disabled><i data-icon="undo"></i></button>
+        <button id="redo" class="icon" title="Redo (⇧⌘Z)" aria-label="Redo" disabled><i data-icon="undo"></i></button>
+      </div>
+      <button id="reset" class="link">Reset timing</button>
+      <div class="zoom">
+        <button id="less" aria-label="Zoom out" title="Zoom out">−</button>
+        <button id="fit" title="Fit the whole song" aria-label="Fit whole song">Fit</button>
+        <button id="more" aria-label="Zoom in" title="Zoom in">+</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="trackMenu" class="menu" role="menu" aria-label="Timeline tools" hidden></div>
+<dialog id="subtitleDialog" aria-labelledby="subtitleHeading">
+  <form method="dialog"><button class="icon" aria-label="Close"><i data-icon="close"></i></button></form>
+  <h3 id="subtitleHeading">Add subtitle</h3>
+  <form id="subtitleForm">
+    <textarea id="subtitleInput" aria-label="Subtitle text" rows="3" maxlength="240" required autofocus placeholder="Type a subtitle or lyric"></textarea>
+    <div class="row timing">
+      <label>In <input id="subtitleIn" aria-label="Subtitle start" required></label>
+      <label>Out <input id="subtitleOut" aria-label="Subtitle end" required></label>
+    </div>
+    <p id="subtitleMessage" role="status"></p>
+    <div class="row">
+      <button type="button" id="deleteSubtitle">Delete subtitle</button>
+      <button type="submit" class="primary" id="saveSubtitle">Add subtitle</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="tempoDialog" aria-labelledby="tempoHeading">
+  <form method="dialog"><button class="icon" aria-label="Close"><i data-icon="close"></i></button></form>
+  <h3 id="tempoHeading">Song tempo</h3>
+  <p id="tempoRange"></p>
+  <form id="tempoForm">
+    <label>Beats per minute<input id="tempoInput" type="number" min="1" max="999" step="0.01" inputmode="decimal" required autofocus></label>
+    <div class="row">
+      <button type="button" id="autoTempo">Auto</button>
+      <button type="submit" class="primary">Set BPM</button>
+    </div>
+  </form>
+</dialog>
+<input id="songFile" type="file" accept=".wav,.mp3,.m4a,.flac,.ogg,.aif,.aiff" hidden>
+<dialog id="songDialog" aria-labelledby="songHeading">
+  <form method="dialog"><button class="icon" aria-label="Close"><i data-icon="close"></i></button></form>
+  <h3 id="songHeading"></h3>
+  <p id="songHint"></p>
+  <button id="addSongFile" class="choice"><i data-icon="folder"></i>Choose file…</button>
+  <div id="songList"></div>
+</dialog>
+<audio id="sound" preload="auto"></audio>
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+  <form method="dialog"><button class="icon" aria-label="Close"><i data-icon="close"></i></button></form>
+  <h3 id="helpTitle">Studio help</h3>
+  <h2>Projects</h2>
+  <p>Click the logo to open Projects. Click the folder beside the project name to switch cuts or open All projects. Click the name to rename it. Press Enter to save or Escape to cancel. The ••• menu includes Save as new cut, Songs folder, Aspect ratio and Export. The project frame applies to all cuts.</p>
+  <h2>Playback</h2>
+  <div class="row"><span>Play or pause</span><kbd>Space</kbd></div>
+  <div class="row"><span>Step through shots</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
+  <div class="row"><span>Delete selected shot</span><span><kbd>Delete</kbd> or <kbd>Backspace</kbd></span></div>
+  <div class="row"><span>Undo / Redo</span><span><kbd>⌘ Z</kbd> <kbd>⇧ ⌘ Z</kbd></span></div>
+  <h2>Timeline</h2>
+  <p>Press Delete or Backspace to clear the highlighted shot. Playback pauses and the playhead stays in place. Other shots keep their timing. The song continues over black when you play the gap. Undo restores the shot. Select a take or drop new media into the gap to fill it.</p>
+  <p>Drag shots to reorder, edges to retime. Drop stills or clips onto a shot. Click or drag the waveform to seek. Right-click a shot to add, split, duplicate or delete it. Right-click the waveform for tools at that point. To import files, choose Takes → Add media. The zoom controls below the tracks beside Reset timing let you zoom in, zoom out or fit the entire song.</p>
+  <p>Auto (≈) follows the estimated tempo at the playhead. Click BPM to start a beat at the playhead and set the tempo until the next change. Click BPM again and choose Auto to resume detection from there. Lime ticks show manual beats. Only the markers change, so the music and shots keep their timing.</p>
+  <h2>Shot takes</h2>
+  <p>Edit the storyboard prompt beside the preview. The same text appears under the shot on the storyboard. Copy prompt includes the current art direction and sheet format. Changing takes keeps your prompt.</p>
+  <p>Click a thumbnail to use that take. The green border marks the current take. Scroll sideways for more. Open Takes to compare, import, trim or read the original prompt for the previewed take.</p>
+  <h2>Song</h2>
+  <p>Click the music note or right-click the Song bar for Select all, Replace, Delete and Add new. Pick a recording from Songs or drop an audio file on the bar from Finder. Delete clears only this cut’s song. Undo restores it. Picture timing stays fixed. Shorter songs leave silence, longer songs stop with the film.</p>
+  <h2>Video audio</h2>
+  <p>Video audio appears directly under the shots, above the song waveform. Click the speaker to hear or mute the clips. Each cut saves this choice. Stills, silent clips and held frames leave gaps. The song keeps playing either way.</p>
+  <h2>Subtitles</h2>
+  <p>Click CC by the ruler or right-click the timeline to enter text. Click a subtitle to edit it. Drag its centre to move it or its edges to trim it. Subtitles follow the recording when you rearrange shots.</p>
+  <h2>Storyboard</h2>
+  <p>Each panel is one timeline shot. Click it to edit, drag it to reorder, or drop a still or movie onto it. Slice sheet lets you turn a grid into a new cut. Set the grid size and click any panels you want to leave out.</p>
+  <h2>Art direction</h2>
+  <p>Storyboard includes all six styles, character references and scene guides. Click a reference or sheet to enlarge it. Each style thumbnail opens an independent file for this song. Studio remembers the last cut you used in each style on this device. The folder beside the project name lists the other versions.</p>
+  <h2>Blender</h2>
+  <p>Choose ••• → Export → Export to Blender. Install Blender separately to enable this option. Each export creates a separate editable timeline. Video trims and speed are applied to new clip files. Changes in Blender stay in the exported project.</p>
+  <h2>Saving</h2>
+  <p>Studio saves the Song bar, shot order, timing, art direction, titles, notes, takes, trims, speeds and subtitles in each cut. Save as new cut creates a separate edit that shares the recording and source media. Keep the project folder together when backing it up.</p>
+</dialog>
+<dialog id="slicer" aria-labelledby="sliceHeading">
+  <form method="dialog"><button id="closeSheet" class="icon" aria-label="Close"><i data-icon="close"></i></button></form>
+  <h3 id="sliceHeading">Slice storyboard</h3>
+  <p>Use the art direction sheet or choose your own grid. Click panels to include or skip them.</p>
+  <div class="sheetLayout">
+    <div id="sheetPreview"><img id="sheetImage" alt="Storyboard sheet"><div id="cells"></div></div>
+    <div class="settings">
+      <button id="pickSheet"><i data-icon="folder"></i>Choose grid image</button>
+      <input id="sheetFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <small id="sheetName"></small>
+      <div class="row">
+        <label>Columns <input id="cols" type="number" min="1" max="20" value="3"></label>
+        <label>Rows <input id="rows" type="number" min="1" max="20" value="4"></label>
+      </div>
+      <label>Cut name <input id="sheetCut" maxlength="80"></label>
+      <div class="row"><span id="selectedCount" class="label"></span><button class="link" id="selectAll">Select all</button></div>
+      <small id="sliceInfo"></small>
+      <button id="slice" class="primary">Slice into new cut</button>
+      <small role="status" id="sliceStatus"></small>
+    </div>
+  </div>
+</dialog>
+<dialog id="reference">
+  <form method="dialog"><button class="icon" aria-label="Close"><i data-icon="close"></i></button></form>
+  <h3 id="refTitle">Character references</h3><p id="refStyle"></p>
+  <img id="artPreview" alt="" hidden>
+  <div id="characters" class="pair"><div><img id="her" alt="Character A"><h2>Reference A</h2></div><div><img id="him" alt="Character B"><h2>Reference B</h2></div></div>
+  <button data-folder="Art"><i data-icon="folder"></i>Open artwork</button>
+</dialog>
+<dialog id="aspectDialog" aria-labelledby="aspectTitle">
+  <form method="dialog"><button class="icon" aria-label="Close"><i data-icon="close"></i></button></form>
+  <h3 id="aspectTitle">Aspect ratio</h3>
+  <p>Applies to every cut in this project.</p>
+  <div id="framePreview" class="stage"><div class="pictureFrame"><canvas></canvas></div></div>
+  <form id="aspectForm">
+    <label class="size">Aspect ratio<select id="aspectRatio"></select></label>
+    <label class="size">Framing<select id="framing"><option value="fit">Fit · Entire image</option><option value="fill">Fill · Center crop</option></select></label>
+    <div class="row"><button type="button" id="cancelAspect">Cancel</button><button class="primary" type="submit">Apply to project</button></div>
+  </form>
+</dialog>
+<dialog id="outputs">
+  <form method="dialog"><button class="icon" aria-label="Close"><i data-icon="close"></i></button></form>
+  <h3>Export a cut</h3><p id="summary"></p>
+  <label class="size">Resolution
+    <select id="resolution"></select>
+  </label>
+  <button class="choice" id="blend"><i data-icon="layers"></i><span>Export to Blender<small id="blendInfo">Editable strips, notes and shot markers</small></span><i data-icon="arrow"></i></button>
+  <button class="choice" id="mp4"><i data-icon="play"></i><span>Render MP4<small id="encoding">24 fps · H.264</small></span><i data-icon="arrow"></i></button>
+  <small id="subtitleExport" hidden>Includes a switchable subtitle track in MP4, editable text in Blender and a separate SRT file.</small>
+  <p id="progress" role="status"></p>
+  <div class="row"><button data-folder="Exports"><i data-icon="folder"></i>Exports</button><button data-folder="Motion">Motion folder</button></div>
+</dialog>
+<dialog id="newCut">
+  <form method="dialog"><button class="icon" aria-label="Close"><i data-icon="close"></i></button></form>
+  <h3>Save as new cut</h3>
+  <p>Start a separate edit with the current timing, notes, subtitles and takes. Both cuts share the source files.</p>
+  <form id="nameForm">
+    <label>Cut name <input id="cutName" required maxlength="80"></label>
+    <button class="primary">Create cut</button>
+  </form>
+  <p id="forkStatus" role="status"></p>
+</dialog>
+<dialog id="addShot">
+  <form method="dialog"><button class="icon" aria-label="Close"><i data-icon="close"></i></button></form>
+  <h3>Add a shot</h3>
+  <p>Choose starting artwork for the second half of this shot. You can replace it with your own still or clip.</p>
+  <div id="gallery"></div>
+</dialog>
+<dialog id="compare">
+  <form method="dialog"><button class="icon" aria-label="Close"><i data-icon="close"></i></button></form>
+  <h3 id="takeTitle"></h3>
+  <p id="takeHelp"></p>
+  <div class="pair">
+    <div><span class="label">IN CUT</span><div id="current" class="preview"></div><div id="currentName"></div></div>
+    <div><span class="label">PREVIEW</span><div id="candidate" class="preview"></div><select id="choices" aria-label="Preview take"></select></div>
+  </div>
+  <div class="row" id="scrub">
+    <button id="previewPlay" class="icon" aria-label="Play comparison"><i data-icon="play"></i></button>
+    <input id="position" aria-label="Comparison playhead" type="range" min="0" value="0">
+    <span class="mono" id="positionTime"></span>
+  </div>
+  <div class="row" id="trim">
+    <label>In (s)<input type="number" id="sourceIn" step="0.01" min="0"></label>
+    <label>Out (s)<input type="number" id="sourceOut" step="0.01" min="0"></label>
+    <label>Speed ×<input type="number" id="rate" min="0.05" step="0.05" max="16"></label>
+    <button id="autoRate">Fit to shot</button>
+  </div>
+  <p id="result" role="status"></p>
+  <div class="row">
+    <span class="promptLabel" id="sourceLabel">Original prompt</span>
+    <button class="icon copyPrompt" id="copySource" aria-label="Copy original prompt" title="Copy original prompt"><i data-icon="copy"></i></button>
+  </div>
+  <div id="shotPrompt" role="region" aria-labelledby="sourceLabel" tabindex="0"></div>
+  <div class="row"><button id="moreTakes">＋ Add media</button><button class="primary" id="use">Use take</button></div>
+</dialog>
+<dialog id="busy"><h3>Adding media</h3><p id="importing" role="status"></p></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

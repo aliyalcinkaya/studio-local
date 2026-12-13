@@ -1,0 +1,16 @@
+# Only the application and its documentation belong in the public repository.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/Open Studio.cmd
+!/Open Studio.command
+!/package.py
+!/start.py
+!/studio/
+/studio/*
+!/studio/*.py
+!/studio/*.js
+!/studio/index.html
+!/studio/style.css
+!/studio/story.json
