@@ -99,3 +99,7 @@ Studio listens only on `127.0.0.1`. It has no analytics or automatic uploads. It
 ## Build a clean ZIP
 
 From the repository root, run `python3 -I -B package.py` on macOS or Linux, or `py -3 -I -B package.py` on Windows. This writes **Studio Local.zip** one folder above the repository, replacing any previous archive with that name. The script packages an explicit list of app files and checks that the starter storyboard is blank. Review the archive before distributing it.
+
+## Author
+
+Built by [Ali Yalcin Kaya](https://aliyalcinkaya.com) — founder of [Vendo](https://vendodata.com) and [Growth Analytics Marketing](https://www.growthanalyticsmarketing.com/).
